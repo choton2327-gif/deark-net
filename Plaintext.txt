@@ -1,0 +1,8 @@
+link-archiver/
+├── archives/          # Saved HTML and screenshots go here
+├── public/
+│   └── index.html     # Frontend UI
+├── database.js        # SQLite schema and connection
+├── archiver.js        # Puppeteer background worker
+├── server.js          # Express backend API
+└── package.json       # Dependencies

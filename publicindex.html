@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Link Archiver</title>
+  <style>
+    :root {
+      --bg-color: #0d081b;
+      --card-bg: #140e28;
+      --input-bg: #090514;
+      --text-main: #ffffff;
+      --text-muted: #8b80a7;
+      --accent-cyan: #00f0ff;
+      --accent-green: #39ff14;
+      --accent-purple: #9d4edd;
+      --border-color: #241942;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      max-width: 900px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Container Cards */
+    .section-container {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .title-add { color: var(--accent-cyan); }
+    .title-db { color: var(--accent-green); }
+
+    /* Form & Inputs styling from image */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="url"]:focus {
+      border-color: var(--accent-purple);
+    }
+
+    input::placeholder {
+      color: #3f355c;
+    }
+
+    /* Search bar design */
+    .search-container {
+      margin-top: 1.5rem;
+      position: relative;
+    }
+
+    .search-container input {
+      padding-left: 2.5rem;
+    }
+
+    .search-container::before {
+      content: "🔍";
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      opacity: 0.5;
+    }
+
+    /* Button styling from image */
+    button {
+      padding: 0.85rem 1.75rem;
+      background-color: var(--text-main);
+      color: #000000;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    /* Link Cards List */
+    .link-card {
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-color);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .link-info h3 {
+      margin: 0 0 0.4rem 0;
+      font-size: 1.1rem;
+    }
+
+    .link-info h3 a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+    }
+
+    .link-info h3 a:hover {
+      text-decoration: underline;
+    }
+
+    .original-url {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin: 0 0 0.5rem 0;
+      word-break: break-all;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: #5c507a;
+    }
+
+    /* Action Links (View HTML / Screenshot) */
+    .archive-actions a {
+      color: var(--text-main);
+      text-decoration: none;
+      border: 1px solid var(--border-color);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      background: var(--card-bg);
+      transition: all 0.2s;
+    }
+
+    .archive-actions a:hover {
+      border-color: var(--accent-purple);
+      color: var(--accent-cyan);
+    }
+
+    /* Badges */
+    .badge {
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    .status-archived { background: rgba(57, 255, 20, 0.15); color: var(--accent-green); }
+    .status-pending { background: rgba(255, 193, 7, 0.15); color: #ffc107; }
+    .status-failed { background: rgba(220, 53, 69, 0.15); color: #dc3545; }
+
+    #linksList {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .loading {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section-container">
+    <h2 class="section-title title-add">✨ Add New Link (Public Access)</h2>
+    <form id="linkForm" class="form-group">
+      <input type="text" id="titleInput" placeholder="Link Title (optional)">
+      <div class="input-wrapper">
+        <input type="url" id="urlInput" placeholder="Enter URL (e.g., https://example.com)" required>
+        <button type="submit">Add Link</button>
+      </div>
+    </form>
+    
+    <div class="search-container">
+      <input type="text" id="searchInput" placeholder="Search database links in real-time...">
+    </div>
+  </div>
+
+  <div class="section-container">
+    <h2 class="section-title title-db">🔮 Saved Links Database</h2>
+    <div id="linksList"><span class="loading">Loading database elements...</span></div>
+  </div>
+
+  <script>
+    let allLinks = [];
+
+    async function loadLinks() {
+      try {
+        const res = await fetch('/api/links');
+        allLinks = await res.json();
+        renderLinks(allLinks);
+      } catch (err) {
+        document.getElementById('linksList').innerHTML = '<span style="color: #dc3545">Error connecting to server database.</span>';
+      }
+    }
+
+    function renderLinks(links) {
+      const list = document.getElementById('linksList');
+      list.innerHTML = '';
+
+      if(links.length === 0) {
+        list.innerHTML = '<span class="loading">No archived links found matching criteria.</span>';
+        return;
+      }
+
+      links.forEach(link => {
+        const div = document.createElement('div');
+        div.className = 'link-card';
+        
+        let archivesHtml = link.archives.map(a => 
+          `<a href="${a.path}" target="_blank">View ${a.type === 'text/html' ? 'HTML' : 'Screenshot'}</a>`
+        ).join(' ');
+
+        // Format dates cleanly
+        const dateStr = link.created_at ? new Date(link.created_at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) : 'Just now';
+
+        div.innerHTML = `
+          <div class="link-info">
+            <h3><a href="${link.url}" target="_blank">${link.title || link.url}</a></h3>
+            <p class="original-url">${link.url}</p>
+            <div class="meta-row">
+              <span>${dateStr}</span>
+              <span class="badge status-${link.status}">${link.status}</span>
+            </div>
+          </div>
+          <div class="archive-actions">
+            ${archivesHtml}
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    // Submit handler
+    document.getElementById('linkForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = document.getElementById('urlInput').value;
+      const title = document.getElementById('titleInput').value; // Saved locally if you extend backend later
+      
+      await fetch('/api/links', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url })
+      });
+      
+      document.getElementById('urlInput').value = '';
+      document.getElementById('titleInput').value = '';
+      
+      // Temporary insertion state feedback
+      setTimeout(loadLinks, 1000); 
+    });
+
+    // Real-time Search functionality matching the layout input
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      const filtered = allLinks.filter(link => 
+        (link.title && link.title.toLowerCase().includes(query)) || 
+        link.url.toLowerCase().includes(query)
+      );
+      renderLinks(filtered);
+    });
+
+    loadLinks();
+  </script>
+</body>
+</html>

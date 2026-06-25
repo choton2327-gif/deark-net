@@ -1,0 +1,14 @@
+{
+  "name": "link-archiver",
+  "version": "1.0.0",
+  "description": "Offline link archiver MVP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "puppeteer": "^21.0.0",
+    "sqlite3": "^5.1.6"
+  }
+}

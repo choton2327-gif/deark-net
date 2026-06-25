@@ -1,0 +1,8 @@
+To Run Your Application:
+Open your terminal in the link-archiver directory.
+
+Run npm install.
+
+Run npm start.
+
+Open your browser and go to http://localhost:3000.
